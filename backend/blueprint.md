@@ -18,7 +18,10 @@ Estas son ideas adicionales aceptadas para ampliar la oferta, pendientes de prep
 - Menús y listas de precios digitales.
 - Packs de documentos y formularios para pequeños negocios.
 
-No publicar precios ni archivos de demostración como productos reales. Los precios comerciales, formatos exactos y archivos finales de entrega todavía deben definirse/prepararse. Los importes de la web actual son demostrativos.
+## Moneda y precios
+- Moneda de visualización y venta confirmada: dólar estadounidense (USD).
+- Los precios comerciales todavía no están aprobados; deben definirse antes de cargar los productos.
+- No publicar precios ni archivos de demostración como productos reales. Los importes de la web actual son demostrativos.
 
 ## Infraestructura creada
 - Organización Supabase: AFYVORA STORE (plan Free).
