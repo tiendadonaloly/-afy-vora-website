@@ -4,6 +4,22 @@ Rama de trabajo: `afyvorastore/orders-admin-foundation`.
 Repositorio: `tiendadonaloly/-afy-vora-website`.
 La rama `main` y la página pública no se modifican.
 
+## Catálogo inicial confirmado
+El usuario confirmó vender estas tres líneas digitales:
+1. Catálogos digitales para comercios.
+2. Paquetes de publicidad para redes sociales.
+3. Plantillas profesionales y administrativas para pequeños negocios.
+
+## Ampliaciones propuestas para el catálogo
+Estas son ideas adicionales aceptadas para ampliar la oferta, pendientes de preparar como productos descargables:
+- Diseños editables para promociones y ofertas.
+- Calendarios de publicaciones para redes sociales.
+- Tarjetas de presentación digitales.
+- Menús y listas de precios digitales.
+- Packs de documentos y formularios para pequeños negocios.
+
+No publicar precios ni archivos de demostración como productos reales. Los precios comerciales, formatos exactos y archivos finales de entrega todavía deben definirse/prepararse. Los importes de la web actual son demostrativos.
+
 ## Infraestructura creada
 - Organización Supabase: AFYVORA STORE (plan Free).
 - Proyecto Supabase: `afyvorastore`.
@@ -28,7 +44,7 @@ La rama `main` y la página pública no se modifican.
 8. La aprobación debe ser idempotente y quedar auditada.
 
 ## Lo que todavía NO está activado
-- No hay productos reales ni precios comerciales confirmados; la web actual solo tiene productos/precios de demostración.
+- No se han cargado productos reales, precios comerciales ni archivos finales de entrega.
 - No existe todavía el proceso seguro de creación de pedidos desde la web.
 - No se ha configurado el administrador autenticado.
 - No se ha creado/configurado el bucket privado de archivos ni cargado entregables.
