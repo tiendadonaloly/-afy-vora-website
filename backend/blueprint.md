@@ -11,17 +11,28 @@ El usuario confirmó vender estas tres líneas digitales:
 3. Plantillas profesionales y administrativas para pequeños negocios.
 
 ## Ampliaciones propuestas para el catálogo
-Estas son ideas adicionales aceptadas para ampliar la oferta, pendientes de preparar como productos descargables:
 - Diseños editables para promociones y ofertas.
 - Calendarios de publicaciones para redes sociales.
 - Tarjetas de presentación digitales.
 - Menús y listas de precios digitales.
 - Packs de documentos y formularios para pequeños negocios.
 
-## Moneda y precios
+## Moneda y propuesta de precios
 - Moneda de visualización y venta confirmada: dólar estadounidense (USD).
-- Los precios comerciales todavía no están aprobados; deben definirse antes de cargar los productos.
-- No publicar precios ni archivos de demostración como productos reales. Los importes de la web actual son demostrativos.
+- Propuesta económica inicial, todavía pendiente de aprobación y de crear los archivos reales:
+
+| Producto | Contenido sugerido | Precio propuesto |
+|---|---|---:|
+| Catálogo digital para comercios | Catálogo editable básico para un pequeño negocio | $4.99 |
+| Pack de publicidad para redes | 10 diseños editables para publicaciones y promociones | $3.99 |
+| Plantillas profesionales para negocios | Paquete básico de plantillas administrativas editables | $3.99 |
+| Diseños de promociones y ofertas | 10 diseños editables | $2.99 |
+| Calendario de publicaciones | Calendario mensual editable con ideas de contenido | $1.99 |
+| Tarjetas de presentación digitales | 3 modelos editables | $1.99 |
+| Menús y listas de precios | 3 modelos editables | $2.99 |
+| Pack de documentos y formularios | Formularios básicos editables para pequeños negocios | $4.99 |
+
+Estos importes son precios de lanzamiento sugeridos, no precios definitivos ni productos ya disponibles. Antes de vender cada artículo hay que preparar y revisar su archivo, especificar el formato incluido y comprobar que el contenido sea original y utilizable. No publicar precios ni archivos de demostración como productos reales. Los importes de la web actual son demostrativos.
 
 ## Infraestructura creada
 - Organización Supabase: AFYVORA STORE (plan Free).
@@ -47,7 +58,7 @@ Estas son ideas adicionales aceptadas para ampliar la oferta, pendientes de prep
 8. La aprobación debe ser idempotente y quedar auditada.
 
 ## Lo que todavía NO está activado
-- No se han cargado productos reales, precios comerciales ni archivos finales de entrega.
+- No se han cargado productos reales, precios comerciales aprobados ni archivos finales de entrega.
 - No existe todavía el proceso seguro de creación de pedidos desde la web.
 - No se ha configurado el administrador autenticado.
 - No se ha creado/configurado el bucket privado de archivos ni cargado entregables.
