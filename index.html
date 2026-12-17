@@ -104,6 +104,17 @@ button:focus-visible,a:focus-visible{outline:2px solid #43c6ff;outline-offset:4p
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* Tacto y respuesta visual uniforme para TODOS los botones */
+button{ -webkit-tap-highlight-color:transparent; touch-action:manipulation; transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .18s ease,box-shadow .18s ease,border-color .18s ease; }
+button:active{transform:scale(.965);filter:brightness(1.18)}
+button.tap-pulse{animation:afyButtonTap .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes afyButtonTap{0%{transform:scale(1)}35%{transform:scale(.94);filter:brightness(1.25)}72%{transform:scale(1.025)}100%{transform:scale(1);filter:brightness(1)}}
+button::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--tap-x,50%) var(--tap-y,50%),rgba(255,255,255,.30),transparent 48%);transition:opacity .22s ease}
+button.tap-pulse::after{opacity:1}
+button:focus-visible{outline:2px solid #39e39a;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){button,button::after{transition:none!important}button.tap-pulse{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -168,6 +179,17 @@ function storeRender(){const items=document.getElementById('store-items');docume
 function storeClear(){storeCart.length=0;storeRender();document.getElementById('store-message').textContent='Carrito de prueba vacío.'}
 function storeSummary(){document.getElementById('store-message').textContent=storeCart.length?'Este es solo un resumen de prueba. No se ha creado un pedido ni se ha realizado ningún pago.':'Añade un producto para ver un resumen de prueba.'}
 const initial=location.hash.replace('#','');if(['inicio','servicios','tienda','nosotros','contacto'].includes(initial))showView(initial);
+
+/* Microanimación al tocar cualquier botón, también en móviles */
+document.addEventListener('pointerdown',function(e){
+ const b=e.target.closest('button'); if(!b)return;
+ const r=b.getBoundingClientRect();
+ b.style.setProperty('--tap-x',((e.clientX-r.left)/r.width*100)+'%');
+ b.style.setProperty('--tap-y',((e.clientY-r.top)/r.height*100)+'%');
+ b.classList.remove('tap-pulse'); void b.offsetWidth; b.classList.add('tap-pulse');
+});
+document.addEventListener('animationend',function(e){if(e.target.matches('button.tap-pulse'))e.target.classList.remove('tap-pulse')});
+
 </script>
 </body>
 </html>
