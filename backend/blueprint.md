@@ -5,12 +5,11 @@ Repositorio: `tiendadonaloly/-afy-vora-website`.
 La rama `main` y la página pública no se modifican.
 
 ## Catálogo inicial confirmado
-El usuario confirmó vender estas tres líneas digitales:
 1. Catálogos digitales para comercios.
 2. Paquetes de publicidad para redes sociales.
 3. Plantillas profesionales y administrativas para pequeños negocios.
 
-## Ampliaciones propuestas para el catálogo
+## Ampliaciones propuestas
 - Diseños editables para promociones y ofertas.
 - Calendarios de publicaciones para redes sociales.
 - Tarjetas de presentación digitales.
@@ -18,34 +17,40 @@ El usuario confirmó vender estas tres líneas digitales:
 - Packs de documentos y formularios para pequeños negocios.
 
 ## Moneda y propuesta de precios
-- Moneda de visualización y venta confirmada: dólar estadounidense (USD).
-- Propuesta económica inicial, todavía pendiente de aprobación y de crear los archivos reales:
+- Moneda confirmada: dólar estadounidense (USD).
+- Propuesta de lanzamiento, pendiente de aprobación y de crear los archivos reales:
 
 | Producto | Contenido sugerido | Precio propuesto |
 |---|---|---:|
-| Catálogo digital para comercios | Catálogo editable básico para un pequeño negocio | $4.99 |
-| Pack de publicidad para redes | 10 diseños editables para publicaciones y promociones | $3.99 |
-| Plantillas profesionales para negocios | Paquete básico de plantillas administrativas editables | $3.99 |
+| Catálogo digital para comercios | Catálogo editable básico | $4.99 |
+| Pack de publicidad para redes | 10 diseños editables | $3.99 |
+| Plantillas profesionales para negocios | Paquete básico administrativo editable | $3.99 |
 | Diseños de promociones y ofertas | 10 diseños editables | $2.99 |
-| Calendario de publicaciones | Calendario mensual editable con ideas de contenido | $1.99 |
+| Calendario de publicaciones | Calendario mensual editable | $1.99 |
 | Tarjetas de presentación digitales | 3 modelos editables | $1.99 |
 | Menús y listas de precios | 3 modelos editables | $2.99 |
-| Pack de documentos y formularios | Formularios básicos editables para pequeños negocios | $4.99 |
+| Pack de documentos y formularios | Formularios básicos editables | $4.99 |
 
-Estos importes son precios de lanzamiento sugeridos, no precios definitivos ni productos ya disponibles. Antes de vender cada artículo hay que preparar y revisar su archivo, especificar el formato incluido y comprobar que el contenido sea original y utilizable. No publicar precios ni archivos de demostración como productos reales. Los importes de la web actual son demostrativos.
+Los precios son propuestas, no precios definitivos ni productos disponibles. Antes de vender cada artículo hay que preparar y revisar su archivo, especificar el formato incluido y comprobar que el contenido sea original. No publicar precios ni archivos de demostración como productos reales. Los importes actuales de la web son demostrativos.
 
 ## Infraestructura creada
 - Organización Supabase: AFYVORA STORE (plan Free).
-- Proyecto Supabase: `afyvorastore`.
-- Proyecto ref: `egiputaukfdxrvrqetgv`.
-- Región: `us-east-2`.
-- Estado comprobado: ACTIVE_HEALTHY.
-- Migración aplicada: `afyvorastore_initial_secure_schema`.
+- Proyecto: `afyvorastore`; ref `egiputaukfdxrvrqetgv`.
+- URL: `https://egiputaukfdxrvrqetgv.supabase.co`.
+- Región: `us-east-2`; estado comprobado: ACTIVE_HEALTHY.
 - Cinco tablas creadas: `products`, `orders`, `order_items`, `deliverables`, `admin_audit_log`.
 - RLS activado en las cinco tablas.
-- La lectura pública de productos activos es la única política de cliente añadida hasta ahora.
+- La lectura pública de productos activos es la única política de cliente añadida.
 - Los roles anon/authenticated no tienen permisos directos sobre pedidos, artículos, archivos ni auditoría.
-- Se revocó la ejecución pública de `public.rls_auto_enable()`; la revisión de seguridad posterior devolvió cero advertencias.
+- Se revocó la ejecución pública de `public.rls_auto_enable()`.
+
+## Auditoría técnica reciente
+- Se inspeccionaron las cinco tablas, columnas, relaciones y estado de RLS.
+- Las cinco tablas están vacías; todavía no hay productos ni pedidos.
+- No hay Edge Functions desplegadas.
+- El chequeo de Supabase reporta cuatro hallazgos informativos de RLS activado sin políticas en `orders`, `order_items`, `deliverables` y `admin_audit_log`. Esto mantiene esas tablas cerradas por defecto; no abrirlas al público para eliminar el aviso.
+- También aparecen dos avisos informativos de claves foráneas sin índice. Se pueden optimizar después, sin afectar la apertura inicial.
+- No se detectaron hallazgos críticos ni advertencias en esta revisión; los avisos informativos anteriores siguen visibles.
 
 ## Flujo de negocio acordado
 1. El cliente elige un producto y envía el pedido.
@@ -58,16 +63,16 @@ Estos importes son precios de lanzamiento sugeridos, no precios definitivos ni p
 8. La aprobación debe ser idempotente y quedar auditada.
 
 ## Lo que todavía NO está activado
-- No se han cargado productos reales, precios comerciales aprobados ni archivos finales de entrega.
-- No existe todavía el proceso seguro de creación de pedidos desde la web.
+- No se han cargado productos reales, precios aprobados ni archivos finales.
+- No existe el proceso seguro de creación de pedidos desde la web.
 - No se ha configurado el administrador autenticado.
-- No se ha creado/configurado el bucket privado de archivos ni cargado entregables.
+- No se ha creado el bucket privado ni cargado entregables.
 - No se han desplegado ni probado Edge Functions de creación/aprobación/descarga.
-- La web pública todavía no está conectada al proyecto Supabase.
+- La web pública todavía no está conectada a Supabase.
 - No se han realizado pedidos de prueba de extremo a extremo.
 
 ## Seguridad obligatoria antes de abrir pedidos
-- Mantener las claves secretas únicamente en el entorno servidor; nunca en HTML/JavaScript público.
+- Mantener claves secretas únicamente en el entorno servidor; nunca en HTML/JavaScript público.
 - RLS en todas las tablas expuestas.
 - El cliente no puede cambiar estado, aprobar pedidos ni leer entregables privados.
 - Verificar rol administrativo en servidor en cada acción sensible.
