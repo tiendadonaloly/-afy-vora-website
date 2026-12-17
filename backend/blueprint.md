@@ -1,48 +1,56 @@
-# AFYVORA STORE — motor de pedidos y entrega
+# AFYVORA STORE — estado del backend
 
-Este trabajo vive en la rama `afyvorastore/orders-admin-foundation`. No modifica la página publicada ni la rama `main`.
+Rama de trabajo: `afyvorastore/orders-admin-foundation`.
+Repositorio: `tiendadonaloly/-afy-vora-website`.
+La rama `main` y la página pública no se modifican.
 
-## Flujo acordado
-1. El cliente elige un producto digital y envía el pedido.
-2. El sistema registra el pedido como `pending_payment` y genera un código de referencia.
-3. El administrador recibe aviso de que hay un pedido pendiente.
-4. El contacto de confianza en Las Vegas confirma el pago por el canal externo acordado.
-5. El administrador inicia sesión y pulsa **Aceptar pago**.
-6. El backend verifica permisos y estado, registra quién aprobó y cuándo, y crea una entrega protegida.
-7. El cliente recibe un enlace temporal de descarga. Nunca se entrega antes de la aprobación.
+## Infraestructura creada
+- Organización Supabase: AFYVORA STORE (plan Free).
+- Proyecto Supabase: `afyvorastore`.
+- Proyecto ref: `egiputaukfdxrvrqetgv`.
+- Región: `us-east-2`.
+- Estado comprobado: ACTIVE_HEALTHY.
+- Migración aplicada: `afyvorastore_initial_secure_schema`.
+- Cinco tablas creadas: `products`, `orders`, `order_items`, `deliverables`, `admin_audit_log`.
+- RLS activado en las cinco tablas.
+- La lectura pública de productos activos es la única política de cliente añadida hasta ahora.
+- Los roles anon/authenticated no tienen permisos directos sobre pedidos, artículos, archivos ni auditoría.
+- Se revocó la ejecución pública de `public.rls_auto_enable()`; la revisión de seguridad posterior devolvió cero advertencias.
 
-## Componentes que se implementarán
-- Catálogo de productos digitales y archivos privados.
-- Creación de pedidos sin procesar pagos dentro de la web.
-- Panel privado con inicio de sesión y lista de pedidos.
-- Acción de aprobación protegida en servidor (no basta con ocultar un botón en el navegador).
-- Entrega con enlaces temporales y registro de auditoría.
-- Avisos de pedidos nuevos y de entrega completada.
+## Flujo de negocio acordado
+1. El cliente elige un producto y envía el pedido.
+2. El servidor valida el producto y el precio; nunca confía en importes enviados por el navegador.
+3. El pedido queda en `pending_payment`.
+4. El contacto de confianza confirma el pago fuera de la web.
+5. El administrador inicia sesión y pulsa **ACEPTAR PAGO**.
+6. El servidor verifica la identidad/rol y el estado del pedido, registra la aprobación y permite la entrega.
+7. El cliente recibe un enlace temporal a un archivo de almacenamiento privado.
+8. La aprobación debe ser idempotente y quedar auditada.
 
-## Modelo de datos previsto
-- `products`: nombre, descripción, precio mostrado, activo.
-- `orders`: referencia pública aleatoria, datos mínimos del comprador, total, estado, fechas.
-- `order_items`: producto, cantidad y precio acordado en el momento del pedido.
-- `deliverables`: archivo privado asociado al producto/pedido.
-- `admin_audit_log`: quién aprobó, acción y fecha.
-- Estados: `pending_payment`, `paid_approved`, `delivered`, `cancelled`.
+## Lo que todavía NO está activado
+- No hay productos reales ni precios comerciales confirmados; la web actual solo tiene productos/precios de demostración.
+- No existe todavía el proceso seguro de creación de pedidos desde la web.
+- No se ha configurado el administrador autenticado.
+- No se ha creado/configurado el bucket privado de archivos ni cargado entregables.
+- No se han desplegado ni probado Edge Functions de creación/aprobación/descarga.
+- La web pública todavía no está conectada al proyecto Supabase.
+- No se han realizado pedidos de prueba de extremo a extremo.
 
-## Seguridad obligatoria
-- No guardar claves secretas en HTML/JavaScript público.
+## Seguridad obligatoria antes de abrir pedidos
+- Mantener las claves secretas únicamente en el entorno servidor; nunca en HTML/JavaScript público.
 - RLS en todas las tablas expuestas.
-- Solo administradores autorizados pueden aprobar pedidos.
-- La aprobación debe ser idempotente: dos pulsaciones no duplican la entrega.
-- Archivos en almacenamiento privado; enlaces firmados con caducidad.
-- Validar precio y productos en el servidor; no confiar en el total enviado por el navegador.
+- El cliente no puede cambiar estado, aprobar pedidos ni leer entregables privados.
+- Verificar rol administrativo en servidor en cada acción sensible.
+- Archivos en bucket privado y enlaces firmados con caducidad.
+- Validar catálogo, cantidad y precio en servidor.
+- Limitar abuso de creación de pedidos y validar entradas.
 - No recoger números completos de tarjetas ni credenciales de pago.
 
-## Pendiente antes de activar el backend
-La rama no tiene conexión con una base de datos. Para habilitar pedidos reales hace falta crear un proyecto Supabase NUEVO y separado de La Vitrina y de El Súper del Barrio. Primero hay que comprobar y mostrar el coste, elegir la organización y obtener autorización explícita si hay algún cargo. No se ha creado ni modificado ningún proyecto Supabase.
-
-## Pruebas de aceptación
+## Criterios de aceptación antes de publicar
 - Un pedido nuevo queda pendiente y no permite descargar.
-- Un usuario no administrador no puede aprobar.
+- Una sesión no administrativa no puede aprobar.
 - Un administrador puede aprobar una sola vez.
-- Solo después de aprobar se emite la descarga.
+- Solo tras aprobar se genera la entrega.
 - Un enlace vencido deja de funcionar.
-- La aprobación y la entrega quedan auditadas.
+- La aprobación y entrega quedan auditadas.
+- El flujo completo se prueba en móvil y escritorio.
