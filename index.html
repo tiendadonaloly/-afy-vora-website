@@ -216,14 +216,26 @@ button:focus-visible{outline:2px solid #39e39a;outline-offset:4px}
   <section id="login-panel" class="admin-panel">
     <div class="pill">Acceso privado</div>
     <h1>Panel de administración</h1>
-    <p>Entra con el correo autorizado para gestionar productos, revisar pedidos y preparar entregas digitales.</p>
+    <p>Entra con el correo y la contraseña de administrador.</p>
     <form id="login-form">
       <label for="email">Correo administrador</label>
-      <input id="email" type="email" value="armandofloresyturriaga31@gmail.com" autocomplete="email" required>
-      <button type="submit">Enviar enlace seguro de acceso</button>
+      <input id="email" type="email" value="armandofloresyturriaga31@gmail.com" autocomplete="username" required>
+      <label for="password">Contraseña</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Entrar al panel</button>
+      <button type="button" class="secondary" id="reset-password">Configurar o recuperar contraseña</button>
+    </form>
+    <form id="password-recovery-form" class="hidden">
+      <p>Escribe una contraseña nueva para tu cuenta.</p>
+      <label for="new-password">Nueva contraseña (mínimo 8 caracteres)</label>
+      <input id="new-password" type="password" minlength="8" autocomplete="new-password" required>
+      <label for="confirm-password">Confirmar contraseña</label>
+      <input id="confirm-password" type="password" minlength="8" autocomplete="new-password" required>
+      <button type="submit">Guardar contraseña</button>
+      <button type="button" class="secondary" id="cancel-password-recovery">Volver al acceso</button>
     </form>
     <div id="login-status" class="status" role="status"></div>
-    <p class="small">El enlace de acceso se envía por correo. No compartas ese enlace con nadie.</p>
+    <p class="small">La primera vez configurarás tu contraseña mediante un enlace enviado a tu correo. Después podrás entrar directamente con correo y contraseña.</p>
   </section>
 
   <section id="dashboard" class="hidden">
@@ -355,7 +367,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL = "https://egiputaukfdxrvrqetgv.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QnRUIHzg8Mg6LDDnJyaOAg_XsV43RzC";
 const FUNCTION_URL = SUPABASE_URL + "/functions/v1/store-admin";
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
 const $ = (id) => document.getElementById(id);
 let session = null;
 let products = [];
@@ -414,10 +426,40 @@ function resetProductForm(){
   $("product-description").value="";$("product-active").checked=true;
 }
 $("login-form").addEventListener("submit",async e=>{
-  e.preventDefault();say("login-status","Enviando enlace de acceso…");
+  e.preventDefault();say("login-status","Comprobando acceso…");
   const email=$("email").value.trim();
-  const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:"https://tiendadonaloly.github.io/-afy-vora-website/"}});
-  say("login-status",error?error.message:"Revisa tu correo y abre el enlace de acceso desde este mismo dispositivo.");
+  const password=$("password").value;
+  const {error}=await supabase.auth.signInWithPassword({email,password});
+  say("login-status",error?"No se pudo iniciar sesión. Comprueba el correo y la contraseña.": "Acceso correcto.");
+});
+$("reset-password").addEventListener("click",async()=>{
+  const email=$("email").value.trim();
+  if(!email){say("login-status","Escribe primero tu correo administrador.");$("email").focus();return;}
+  say("login-status","Solicitando el enlace para configurar o recuperar tu contraseña…");
+  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:"https://tiendadonaloly.github.io/-afy-vora-website/"});
+  say("login-status",error?error.message:"Si el correo corresponde a una cuenta, recibirás un enlace para configurar la contraseña. Ábrelo desde este mismo navegador.");
+});
+$("password-recovery-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const password=$("new-password").value;
+  if(password!==$("confirm-password").value){say("login-status","Las contraseñas no coinciden.");return;}
+  if(password.length<8){say("login-status","La contraseña debe tener al menos 8 caracteres.");return;}
+  say("login-status","Guardando contraseña…");
+  const {error}=await supabase.auth.updateUser({password});
+  if(error){say("login-status",error.message);return;}
+  $("password-recovery-form").classList.add("hidden");
+  $("login-form").classList.remove("hidden");
+  $("password").value="";
+  $("new-password").value="";
+  $("confirm-password").value="";
+  say("login-status","Contraseña guardada. Ya puedes entrar con tu correo y contraseña.");
+  const {data:{session:current}}=await supabase.auth.getSession();
+  if(current){session=current;showDashboard(current.user);await refreshAll();}
+});
+$("cancel-password-recovery").addEventListener("click",()=>{
+  $("password-recovery-form").classList.add("hidden");
+  $("login-form").classList.remove("hidden");
+  say("login-status","Puedes iniciar sesión con tu contraseña.");
 });
 $("product-form").addEventListener("submit",async e=>{
   e.preventDefault();say("dashboard-status","Guardando producto…");
@@ -491,9 +533,19 @@ $("orders-list").addEventListener("click",async e=>{
 });
 $("refresh").addEventListener("click",refreshAll);
 $("logout").addEventListener("click",async()=>{await supabase.auth.signOut();session=null;showLogin();say("login-status","Sesión cerrada.");});
-supabase.auth.onAuthStateChange(async(_event,newSession)=>{
+supabase.auth.onAuthStateChange(async(event,newSession)=>{
   session=newSession;
+  if(event==="PASSWORD_RECOVERY"){
+    $("dashboard").classList.add("hidden");
+    $("login-panel").classList.remove("hidden");
+    $("login-form").classList.add("hidden");
+    $("password-recovery-form").classList.remove("hidden");
+    say("login-status","Enlace válido. Ahora crea tu contraseña nueva.");
+    return;
+  }
   if(session){
+    $("password-recovery-form").classList.add("hidden");
+    $("login-form").classList.remove("hidden");
     showDashboard(session.user);
     await refreshAll();
   }else showLogin();
