@@ -117,6 +117,35 @@ button:focus-visible{outline:2px solid #39e39a;outline-offset:4px}
 
 
 .checkout-form{margin-top:16px}.checkout-form input,.checkout-form select,.checkout-form textarea{display:block;width:100%;margin:6px 0 13px;padding:12px 13px;border:1px solid #355443;border-radius:10px;background:#08110c;color:#f4fbf7;font:inherit}.checkout-form label{display:block;font-size:12px;font-weight:800;color:#d7e6dd}.checkout-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+
+/* Panel administrativo integrado en la misma página */
+#view-admin{color:#f2f8f4}
+#view-admin .admin-panel,#view-admin .order,#view-admin .admin-product{background:linear-gradient(145deg,#14221a,#0d1511);border:1px solid #294336;border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 12px 32px #0004}
+#view-admin h1,#view-admin h2,#view-admin h3{letter-spacing:-.035em;color:#f2f8f4}
+#view-admin h1{font-size:clamp(28px,5vw,40px);margin:0 0 6px}
+#view-admin h2{font-size:23px;margin:0 0 14px}
+#view-admin p{color:#a9b8af;line-height:1.55}
+#view-admin input:not([type=checkbox]):not([type=file]),#view-admin textarea,#view-admin select{width:100%;padding:12px;border:1px solid #385343;border-radius:10px;background:#08100b;color:#f2f8f4;font:inherit;margin:6px 0 12px}
+#view-admin textarea{min-height:84px;resize:vertical}
+#view-admin label{display:block;color:#d4e3da;font-size:13px;font-weight:700}
+#view-admin button,#view-admin .btn{border:0;border-radius:999px;padding:11px 16px;background:linear-gradient(100deg,#087b45,#087b73);color:white;font-weight:850;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin:4px 5px 4px 0}
+#view-admin button.secondary,#view-admin .btn.secondary{background:#17251d;border:1px solid #41624e;color:#dcece2}
+#view-admin button.danger{background:#49201e;border:1px solid #86433d}
+#view-admin .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#view-admin .admin-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#view-admin .admin-row>*{flex:1}
+#view-admin .small{font-size:12px;color:#a9b8af}
+#view-admin .status{padding:10px 13px;border-radius:10px;background:#0b2016;color:#a9f0c9;margin:12px 0;min-height:18px}
+#view-admin .hidden{display:none!important}
+#view-admin .pill{display:inline-block;border:1px solid #3d604b;border-radius:999px;padding:4px 9px;font-size:11px;color:#9fe9bc}
+#view-admin .price{font-weight:900;color:#64e5a8}
+#view-admin .order-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+#view-admin .item{padding:12px 0;border-top:1px solid #ffffff16}
+#view-admin .item strong{display:block}
+#view-admin .link-box{overflow-wrap:anywhere;background:#07100b;border:1px solid #365440;border-radius:10px;padding:12px;margin:8px 0}
+#view-admin .admin-note{background:#0c2018;border:1px solid #176b4b;border-radius:12px;padding:12px;color:#c4ead5}
+@media(max-width:650px){#view-admin .admin-grid{grid-template-columns:1fr}#view-admin .admin-panel,#view-admin .order,#view-admin .admin-product{padding:16px}}
+
 </style>
 </head>
 <body>
@@ -128,6 +157,7 @@ button:focus-visible{outline:2px solid #39e39a;outline-offset:4px}
 <button class="nav-btn" data-view="tienda" onclick="showView('tienda')">Tienda</button>
 <button class="nav-btn" data-view="nosotros" onclick="showView('nosotros')">Nosotros</button>
 <button class="nav-btn" data-view="contacto" onclick="showView('contacto')">Contacto</button>
+<button class="nav-btn" data-view="admin" onclick="showView('admin')">Administración</button>
 </nav>
 </header>
 <main class="shell">
@@ -157,11 +187,12 @@ button:focus-visible{outline:2px solid #39e39a;outline-offset:4px}
 <div class="cart" aria-live="polite"><div class="cart-head"><h3>Tu carrito</h3><strong class="total" id="store-total">$0.00</strong></div><div id="store-items" class="empty">Todavía no has añadido productos.</div><div class="cart-actions"><button class="light-btn" id="clear-cart" type="button">Vaciar carrito</button></div><p class="status" id="store-message" role="status"></p></div>
 <form class="contact-card checkout-form" id="checkout-form">
 <h3>Datos para registrar el pedido</h3>
-<p>Después de enviar el pedido recibirás un número de referencia. Contacta con AFYVORA para recibir los datos de pago.</p>
+<p>Elige tu método de pago. Los datos aparecerán aquí para que puedas completar el pago después de registrar el pedido.</p>
 <label for="buyer-name">Nombre</label><input id="buyer-name" name="customer_name" required maxlength="100" autocomplete="name">
 <label for="buyer-email">Correo electrónico (opcional)</label><input id="buyer-email" name="customer_email" type="email" maxlength="180" autocomplete="email">
 <label for="buyer-phone">WhatsApp</label><input id="buyer-phone" name="customer_whatsapp" required maxlength="20" placeholder="+53…" autocomplete="tel">
 <label for="payment-method">Método de pago que prefieres</label><select id="payment-method" name="payment_method" required><option value="transfermovil">Transfermóvil</option><option value="zelle">Zelle</option></select>
+<div class="notice" id="payment-details" aria-live="polite">Transfermóvil: tarjeta de destino 9238-9598-7157-7310. Comprueba los datos antes de confirmar el pago.</div>
 <label for="buyer-notes">Notas (opcional)</label><textarea id="buyer-notes" name="customer_notes" maxlength="500"></textarea>
 <div class="checkout-trap" aria-hidden="true"><label for="website">No completar</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 <button class="green-btn" id="submit-order" type="submit">Enviar pedido</button>
@@ -179,11 +210,59 @@ button:focus-visible{outline:2px solid #39e39a;outline-offset:4px}
 <div class="contact-card"><h3>AFYVORA</h3><p>Publicidad · Diseño · Web</p><p>Soluciones digitales creativas para marcas, negocios y proyectos.</p><button class="green-btn" onclick="showView('servicios')">Ver nuestros servicios</button></div>
 </div>
 </section>
+<section class="view" id="view-admin">
+<div class="panel-head"><div><div class="kicker">Área privada</div><h1>Administración de AFYVORA STORE</h1><p>Gestiona la tienda desde esta misma página. El acceso está protegido.</p></div></div>
+
+  <section id="login-panel" class="admin-panel">
+    <div class="pill">Acceso privado</div>
+    <h1>Panel de administración</h1>
+    <p>Entra con el correo autorizado para gestionar productos, revisar pedidos y preparar entregas digitales.</p>
+    <form id="login-form">
+      <label for="email">Correo administrador</label>
+      <input id="email" type="email" value="armandofloresyturriaga31@gmail.com" autocomplete="email" required>
+      <button type="submit">Enviar enlace seguro de acceso</button>
+    </form>
+    <div id="login-status" class="status" role="status"></div>
+    <p class="small">El enlace de acceso se envía por correo. No compartas ese enlace con nadie.</p>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="admin-panel admin-row">
+      <div><h1>Administración</h1><p id="signed-in"></p></div>
+      <div style="text-align:right"><button id="refresh" class="secondary">Actualizar datos</button><button id="logout" class="danger">Cerrar sesión</button></div>
+    </div>
+
+    <section class="admin-panel">
+      <h2>Catálogo de productos</h2>
+      <form id="product-form">
+        <input type="hidden" id="product-id">
+        <div class="admin-grid">
+          <div><label for="product-name">Nombre del producto</label><input id="product-name" maxlength="120" required></div>
+          <div><label for="product-price">Precio</label><input id="product-price" type="number" min="0" step="0.01" required></div>
+          <div><label for="product-currency">Moneda</label><select id="product-currency"><option value="USD">USD</option><option value="CUP">CUP</option></select></div>
+          <div><label for="product-slug">Enlace corto (opcional)</label><input id="product-slug" maxlength="140" placeholder="se-genera-del-nombre"></div>
+        </div>
+        <label for="product-description">Descripción</label><textarea id="product-description" maxlength="2000"></textarea>
+        <label><input id="product-active" type="checkbox" checked style="width:auto;margin-right:8px">Producto visible en la tienda</label>
+        <button type="submit">Guardar producto</button><button type="button" id="product-reset" class="secondary">Limpiar</button>
+      </form>
+      <div id="products-list"></div>
+    </section>
+
+    <section class="admin-panel">
+      <h2>Pedidos y pagos</h2>
+      <p class="small">La aprobación es manual: confirma el pago por tu cuenta antes de pulsar «ACEPTAR PAGO».</p>
+      <div id="orders-list"><p>Cargando pedidos…</p></div>
+    </section>
+    <div id="dashboard-status" class="status" role="status"></div>
+  </section>
+
+</section>
 </main>
 <footer>© 2026 AFYVORA STORE · Soluciones digitales que impulsan tu negocio.</footer>
 <script>
 function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:'smooth'});history.replaceState(null,'','#'+name);}
-const initial=location.hash.replace('#','');if(['inicio','servicios','tienda','nosotros','contacto'].includes(initial))showView(initial);
+const initial=location.hash.replace('#','');if(['inicio','servicios','tienda','nosotros','contacto','admin'].includes(initial))showView(initial);
 
 /* Microanimación al tocar cualquier botón, también en móviles */
 document.addEventListener('pointerdown',function(e){
@@ -201,6 +280,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL="https://egiputaukfdxrvrqetgv.supabase.co";
 const PUBLISHABLE_KEY="sb_publishable_QnRUIHzg8Mg6LDDnJyaOAg_XsV43RzC";
 const CHECKOUT_URL=SUPABASE_URL+"/functions/v1/store-checkout";
+const PAYMENT_DETAILS={transfermovil:"Tarjeta Transfermóvil: 9238-9598-7157-7310",zelle:"Zelle: +1 (702) 460-5048"};
 const supabase=createClient(SUPABASE_URL,PUBLISHABLE_KEY);
 const cart=[];
 let catalogue=[];
@@ -237,6 +317,10 @@ document.getElementById("product-grid").addEventListener("click",e=>{
  renderCart();document.getElementById("store-message").textContent="Producto añadido.";
 });
 document.getElementById("clear-cart").addEventListener("click",()=>{cart.length=0;renderCart();document.getElementById("store-message").textContent="Carrito vacío.";});
+const paymentSelect=document.getElementById("payment-method");
+const paymentDetails=document.getElementById("payment-details");
+function updatePaymentDetails(){paymentDetails.textContent=PAYMENT_DETAILS[paymentSelect.value]||"Selecciona un método de pago.";}
+paymentSelect.addEventListener("change",updatePaymentDetails);updatePaymentDetails();
 document.getElementById("checkout-form").addEventListener("submit",async e=>{
  e.preventDefault();
  const status=document.getElementById("checkout-message");
@@ -259,12 +343,163 @@ document.getElementById("checkout-form").addEventListener("submit",async e=>{
   const order=result.order;
   const method=payload.payment_method==="zelle"?"Zelle":"Transfermóvil";
   const msg="Hola, quiero coordinar el pago de mi pedido en AFYVORA STORE. Pedido: "+order.id+". Total: "+money(order.subtotal,order.currency)+". Método elegido: "+method+".";
-  status.innerHTML='Pedido registrado. Número: <strong>'+esc(order.id)+'</strong>. Total: <strong>'+money(order.subtotal,order.currency)+'</strong>. Para recibir instrucciones de pago, contacta a AFYVORA por WhatsApp. No envíes dinero hasta confirmar los datos. <a target="_blank" rel="noopener" href="https://wa.me/5352783094?text='+encodeURIComponent(msg)+'">Contactar por WhatsApp</a>.';
+  status.innerHTML='Pedido registrado. Número: <strong>'+esc(order.id)+'</strong>. Total: <strong>'+money(order.subtotal,order.currency)+'</strong>.<br><strong>Datos para pagar ('+method+'):</strong> '+esc(PAYMENT_DETAILS[payload.payment_method])+'<br>Envía el comprobante y el número de pedido a AFYVORA para verificarlo. <a target="_blank" rel="noopener" href="https://wa.me/5352783094?text='+encodeURIComponent(msg)+'">Enviar comprobante por WhatsApp</a>.';
   cart.length=0;renderCart();e.currentTarget.reset();
  }catch(err){status.textContent=err.message;}
  finally{button.disabled=false;button.textContent="Enviar pedido";}
 });
 loadProducts();
+</script>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0/+esm";
+const SUPABASE_URL = "https://egiputaukfdxrvrqetgv.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QnRUIHzg8Mg6LDDnJyaOAg_XsV43RzC";
+const FUNCTION_URL = SUPABASE_URL + "/functions/v1/store-admin";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = (id) => document.getElementById(id);
+let session = null;
+let products = [];
+let orders = [];
+
+function esc(value){return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function say(id,message){$(id).textContent=message;}
+async function callAdmin(action,payload={}){
+  if(!session?.access_token) throw new Error("La sesión terminó. Vuelve a entrar.");
+  const response = await fetch(FUNCTION_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+session.access_token},
+    body:JSON.stringify({action,...payload})
+  });
+  const result=await response.json().catch(()=>({error:"Respuesta no válida del servidor."}));
+  if(!response.ok) throw new Error(result.error || "No se pudo completar la operación.");
+  return result;
+}
+function showDashboard(user){
+  $("login-panel").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("signed-in").textContent="Sesión iniciada: "+(user.email || "administrador autorizado");
+}
+function showLogin(){
+  $("dashboard").classList.add("hidden");
+  $("login-panel").classList.remove("hidden");
+}
+async function refreshAll(){
+  say("dashboard-status","Actualizando información…");
+  try{
+    const [p,o]=await Promise.all([callAdmin("list_products"),callAdmin("list_orders")]);
+    products=p.products||[];orders=o.orders||[];
+    renderProducts();renderOrders();
+    say("dashboard-status","Datos actualizados.");
+  }catch(e){say("dashboard-status",e.message);}
+}
+function renderProducts(){
+  const host=$("products-list");
+  if(!products.length){host.innerHTML='<p class="small">Todavía no hay productos guardados.</p>';return;}
+  host.innerHTML=products.map(p=>`<article class="product"><div class="row"><div><strong>${esc(p.name)}</strong><div class="small">${esc(p.slug)} · <span class="price">${esc(p.price)} ${esc(p.currency)}</span></div></div><span class="pill">${p.is_active?"Visible":"Oculto"}</span></div><p>${esc(p.description)}</p><div class="small">Archivo digital: ${esc(p.digital_file_name||"Todavía no cargado")}</div><form class="product-file-form" data-product-id="${esc(p.id)}"><label>Archivo que recibirá el comprador tras aprobar el pago</label><input name="file" type="file" required><button type="submit">Guardar archivo del producto</button></form><button class="secondary" data-edit-product="${esc(p.id)}">Editar producto</button></article>`).join("");
+}
+function statusLabel(s){return ({pending_payment:"Pendiente de pago",paid_approved:"Pago aprobado",delivered:"Entregado",cancelled:"Cancelado"})[s]||s;}
+function renderOrders(){
+  const host=$("orders-list");
+  if(!orders.length){host.innerHTML='<p>No hay pedidos registrados todavía.</p>';return;}
+  host.innerHTML=orders.map(o=>{
+    const items=(o.order_items||[]).map(i=>`<div class="item"><strong>${esc(i.product_name)} × ${esc(i.quantity)}</strong><span class="small">${esc(i.unit_price)} ${esc(o.currency)} · Total: ${esc(i.line_total)} ${esc(o.currency)}</span>${(o.deliverables||[]).filter(d=>d.order_item_id===i.id).map(d=>`<div class="small">Archivo cargado: ${esc(d.file_name)}</div>`).join("")}</div>`).join("");
+    const approve=o.status==="pending_payment"?`<button data-approve="${esc(o.id)}">ACEPTAR PAGO</button>`:"";
+    const links=o.status==="paid_approved"||o.status==="delivered"?`<button class="secondary" data-links="${esc(o.id)}">Generar enlaces de entrega</button>`:"";
+    return `<article class="order"><div class="order-head"><div><div class="pill">${esc(statusLabel(o.status))}</div><h3>Pedido ${esc(o.id.slice(0,8))}</h3><strong>${esc(o.customer_name)}</strong><div class="small">${esc(o.customer_email)} · ${esc(o.customer_whatsapp)}</div><div class="small">Método: ${esc(o.payment_method||"No indicado")} · Referencia: ${esc(o.payment_reference||"No indicada")}</div><div class="small">Fecha: ${esc(new Date(o.created_at).toLocaleString("es"))}</div></div><div><div class="price">${esc(o.subtotal)} ${esc(o.currency)}</div>${approve}${links}</div></div><div>${items}</div><div class="small">Notas: ${esc(o.customer_notes||"—")}</div><div id="delivery-${esc(o.id)}"></div></article>`;
+  }).join("");
+}
+function resetProductForm(){
+  $("product-id").value="";$("product-name").value="";$("product-price").value="";
+  $("product-currency").value="USD";$("product-slug").value="";
+  $("product-description").value="";$("product-active").checked=true;
+}
+$("login-form").addEventListener("submit",async e=>{
+  e.preventDefault();say("login-status","Enviando enlace de acceso…");
+  const email=$("email").value.trim();
+  const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
+  say("login-status",error?error.message:"Revisa tu correo y abre el enlace de acceso desde este mismo dispositivo.");
+});
+$("product-form").addEventListener("submit",async e=>{
+  e.preventDefault();say("dashboard-status","Guardando producto…");
+  try{
+    await callAdmin("save_product",{
+      id:$("product-id").value||undefined,name:$("product-name").value.trim(),
+      price:Number($("product-price").value),currency:$("product-currency").value,
+      slug:$("product-slug").value.trim(),description:$("product-description").value.trim(),
+      is_active:$("product-active").checked
+    });
+    resetProductForm();await refreshAll();say("dashboard-status","Producto guardado.");
+  }catch(err){say("dashboard-status",err.message);}
+});
+$("product-reset").addEventListener("click",resetProductForm);
+$("products-list").addEventListener("click",e=>{
+  const b=e.target.closest("[data-edit-product]");if(!b)return;
+  const p=products.find(x=>x.id===b.dataset.editProduct);if(!p)return;
+  $("product-id").value=p.id;$("product-name").value=p.name;$("product-price").value=p.price;
+  $("product-currency").value=p.currency;$("product-slug").value=p.slug;
+  $("product-description").value=p.description||"";$("product-active").checked=p.is_active;
+  $("product-form").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("orders-list").addEventListener("click",async e=>{
+  const approve=e.target.closest("[data-approve]");
+  const links=e.target.closest("[data-links]");
+  try{
+    if(approve){
+      if(!confirm("¿Confirmaste el pago fuera de la tienda y deseas aprobar este pedido?"))return;
+      await callAdmin("approve_payment",{order_id:approve.dataset.approve});
+      say("dashboard-status","Pago aprobado. Ahora carga el archivo digital correspondiente.");
+      await refreshAll();
+    }else if(links){
+      const result=await callAdmin("create_delivery_links",{order_id:links.dataset.links});
+      const order=orders.find(o=>o.id===links.dataset.links);
+      const message=["Tu compra en AFYVORA STORE está lista.",...result.links.map(x=>x.file_name+": "+x.url),"Los enlaces caducan en 24 horas."].join("\n");
+      const host=$("delivery-"+links.dataset.links);
+      const phone=String(order?.customer_whatsapp||"").replace(/\D/g,"");
+      host.innerHTML='<div class="link-box"><strong>Enlaces privados (válidos 24 horas)</strong>'+result.links.map(x=>'<p><a target="_blank" rel="noopener" href="'+esc(x.url)+'">'+esc(x.file_name)+'</a></p>').join("")+(phone?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+esc(phone)+'?text='+encodeURIComponent(message)+'">Abrir WhatsApp para enviar</a>':'')+'<button class="secondary" data-copy="'+esc(links.dataset.links)+'">Copiar mensaje</button></div>';
+      host.dataset.message=message;
+      say("dashboard-status","Enlaces privados preparados. Debes enviarlos al comprador.");
+    }
+  }catch(err){say("dashboard-status",err.message);}
+});
+$("products-list").addEventListener("submit",async e=>{
+  const form=e.target.closest(".product-file-form");if(!form)return;e.preventDefault();
+  const file=form.querySelector('input[type="file"]').files[0];if(!file)return;
+  if(file.size>25*1024*1024){say("dashboard-status","El archivo supera el límite de 25 MB.");return;}
+  const data=new FormData();data.append("action","upload_product_file");data.append("product_id",form.dataset.productId);data.append("file",file);
+  try{
+    const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+session.access_token},body:data});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||"No se pudo subir el archivo.");
+    say("dashboard-status","Archivo del producto guardado de forma privada.");await refreshAll();
+  }catch(err){say("dashboard-status",err.message);}
+});
+$("orders-list").addEventListener("submit",async e=>{
+  const form=e.target.closest(".upload-form");if(!form)return;e.preventDefault();
+  const file=form.querySelector('input[type="file"]').files[0];if(!file)return;
+  if(file.size>25*1024*1024){say("dashboard-status","El archivo supera el límite de 25 MB.");return;}
+  const data=new FormData();data.append("action","upload_deliverable");data.append("order_id",form.dataset.orderId);data.append("order_item_id",form.dataset.itemId);data.append("file",file);
+  try{
+    const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+session.access_token},body:data});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||"No se pudo subir el archivo.");
+    say("dashboard-status","Archivo cargado de forma privada.");await refreshAll();
+  }catch(err){say("dashboard-status",err.message);}
+});
+$("orders-list").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-copy]");if(!b)return;
+  const message=$("delivery-"+b.dataset.copy).dataset.message||"";
+  try{await navigator.clipboard.writeText(message);say("dashboard-status","Mensaje copiado.");}
+  catch{say("dashboard-status","No se pudo copiar automáticamente; selecciona el enlace y cópialo.");}
+});
+$("refresh").addEventListener("click",refreshAll);
+$("logout").addEventListener("click",async()=>{await supabase.auth.signOut();session=null;showLogin();say("login-status","Sesión cerrada.");});
+supabase.auth.onAuthStateChange(async(_event,newSession)=>{
+  session=newSession;
+  if(session){
+    showDashboard(session.user);
+    await refreshAll();
+  }else showLogin();
+});
+const {data:{session:existing}}=await supabase.auth.getSession();
+if(existing){session=existing;showDashboard(existing.user);await refreshAll();}
 </script>
 </body>
 </html>
