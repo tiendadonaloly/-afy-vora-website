@@ -120,17 +120,17 @@ async function refreshAll(){
 function renderProducts(){
   const host=$("products-list");
   if(!products.length){host.innerHTML='<p class="small">Todavía no hay productos guardados.</p>';return;}
-  host.innerHTML=products.map(p=>`<article class="product"><div class="row"><div><strong>${esc(p.name)}</strong><div class="small">${esc(p.slug)} · <span class="price">${esc(p.price)} ${esc(p.currency)}</span></div></div><span class="pill">${p.is_active?"Visible":"Oculto"}</span></div><p>${esc(p.description)}</p><button class="secondary" data-edit-product="${esc(p.id)}">Editar</button></article>`).join("");
+  host.innerHTML=products.map(p=>`<article class="product"><div class="row"><div><strong>${esc(p.name)}</strong><div class="small">${esc(p.slug)} · <span class="price">${esc(p.price)} ${esc(p.currency)}</span></div></div><span class="pill">${p.is_active?"Visible":"Oculto"}</span></div><p>${esc(p.description)}</p><div class="small">Archivo digital: ${esc(p.digital_file_name||"Todavía no cargado")}</div><form class="product-file-form" data-product-id="${esc(p.id)}"><label>Archivo que recibirá el comprador tras aprobar el pago</label><input name="file" type="file" required><button type="submit">Guardar archivo del producto</button></form><button class="secondary" data-edit-product="${esc(p.id)}">Editar producto</button></article>`).join("");
 }
 function statusLabel(s){return ({pending_payment:"Pendiente de pago",paid_approved:"Pago aprobado",delivered:"Entregado",cancelled:"Cancelado"})[s]||s;}
 function renderOrders(){
   const host=$("orders-list");
   if(!orders.length){host.innerHTML='<p>No hay pedidos registrados todavía.</p>';return;}
   host.innerHTML=orders.map(o=>{
-    const items=(o.order_items||[]).map(i=>`<div class="item"><strong>${esc(i.product_name)} × ${esc(i.quantity)}</strong><span class="small">${esc(i.unit_price)} ${esc(o.currency)} · Total: ${esc(i.line_total)} ${esc(o.currency)}</span>${o.status==="paid_approved"?`<form class="upload-form" data-order-id="${esc(o.id)}" data-item-id="${esc(i.id)}"><label>Archivo digital para este artículo</label><input name="file" type="file" required><button type="submit">Subir archivo privado</button></form>`:""}${(o.deliverables||[]).filter(d=>d.order_item_id===i.id).map(d=>`<div class="small">Archivo cargado: ${esc(d.file_name)}</div>`).join("")}</div>`).join("");
+    const items=(o.order_items||[]).map(i=>`<div class="item"><strong>${esc(i.product_name)} × ${esc(i.quantity)}</strong><span class="small">${esc(i.unit_price)} ${esc(o.currency)} · Total: ${esc(i.line_total)} ${esc(o.currency)}</span>${(o.deliverables||[]).filter(d=>d.order_item_id===i.id).map(d=>`<div class="small">Archivo cargado: ${esc(d.file_name)}</div>`).join("")}</div>`).join("");
     const approve=o.status==="pending_payment"?`<button data-approve="${esc(o.id)}">ACEPTAR PAGO</button>`:"";
     const links=o.status==="paid_approved"||o.status==="delivered"?`<button class="secondary" data-links="${esc(o.id)}">Generar enlaces de entrega</button>`:"";
-    return `<article class="order"><div class="order-head"><div><div class="pill">${esc(statusLabel(o.status))}</div><h3>Pedido ${esc(o.id.slice(0,8))}</h3><strong>${esc(o.customer_name)}</strong><div class="small">${esc(o.customer_email)} · ${esc(o.customer_whatsapp)}</div><div class="small">Referencia de pago: ${esc(o.payment_reference||"No indicada")}</div><div class="small">Fecha: ${esc(new Date(o.created_at).toLocaleString("es"))}</div></div><div><div class="price">${esc(o.subtotal)} ${esc(o.currency)}</div>${approve}${links}</div></div><div>${items}</div><div class="small">Notas: ${esc(o.customer_notes||"—")}</div><div id="delivery-${esc(o.id)}"></div></article>`;
+    return `<article class="order"><div class="order-head"><div><div class="pill">${esc(statusLabel(o.status))}</div><h3>Pedido ${esc(o.id.slice(0,8))}</h3><strong>${esc(o.customer_name)}</strong><div class="small">${esc(o.customer_email)} · ${esc(o.customer_whatsapp)}</div><div class="small">Método: ${esc(o.payment_method||"No indicado")} · Referencia: ${esc(o.payment_reference||"No indicada")}</div><div class="small">Fecha: ${esc(new Date(o.created_at).toLocaleString("es"))}</div></div><div><div class="price">${esc(o.subtotal)} ${esc(o.currency)}</div>${approve}${links}</div></div><div>${items}</div><div class="small">Notas: ${esc(o.customer_notes||"—")}</div><div id="delivery-${esc(o.id)}"></div></article>`;
   }).join("");
 }
 function resetProductForm(){
@@ -184,6 +184,17 @@ $("orders-list").addEventListener("click",async e=>{
       host.dataset.message=message;
       say("dashboard-status","Enlaces privados preparados. Debes enviarlos al comprador.");
     }
+  }catch(err){say("dashboard-status",err.message);}
+});
+$("products-list").addEventListener("submit",async e=>{
+  const form=e.target.closest(".product-file-form");if(!form)return;e.preventDefault();
+  const file=form.querySelector('input[type="file"]').files[0];if(!file)return;
+  if(file.size>25*1024*1024){say("dashboard-status","El archivo supera el límite de 25 MB.");return;}
+  const data=new FormData();data.append("action","upload_product_file");data.append("product_id",form.dataset.productId);data.append("file",file);
+  try{
+    const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+session.access_token},body:data});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||"No se pudo subir el archivo.");
+    say("dashboard-status","Archivo del producto guardado de forma privada.");await refreshAll();
   }catch(err){say("dashboard-status",err.message);}
 });
 $("orders-list").addEventListener("submit",async e=>{
