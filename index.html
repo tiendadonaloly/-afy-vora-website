@@ -416,7 +416,7 @@ function resetProductForm(){
 $("login-form").addEventListener("submit",async e=>{
   e.preventDefault();say("login-status","Enviando enlace de acceso…");
   const email=$("email").value.trim();
-  const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
+  const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:"https://tiendadonaloly.github.io/-afy-vora-website/"}});
   say("login-status",error?error.message:"Revisa tu correo y abre el enlace de acceso desde este mismo dispositivo.");
 });
 $("product-form").addEventListener("submit",async e=>{
