@@ -115,6 +115,8 @@ button.tap-pulse::after{opacity:1}
 button:focus-visible{outline:2px solid #39e39a;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){button,button::after{transition:none!important}button.tap-pulse{animation:none!important}}
 
+
+.checkout-form{margin-top:16px}.checkout-form input,.checkout-form select,.checkout-form textarea{display:block;width:100%;margin:6px 0 13px;padding:12px 13px;border:1px solid #355443;border-radius:10px;background:#08110c;color:#f4fbf7;font:inherit}.checkout-form label{display:block;font-size:12px;font-weight:800;color:#d7e6dd}.checkout-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 </style>
 </head>
 <body>
@@ -150,13 +152,21 @@ button:focus-visible{outline:2px solid #39e39a;outline-offset:4px}
 </section>
 <section class="view" id="view-tienda">
 <div class="panel-head"><div><div class="kicker">AFYVORA STORE · Recursos digitales</div><h1>Catálogo digital</h1><p>Herramientas sencillas para pequeños negocios y creadores.</p></div><div class="store-count" id="store-count">0 artículos en el carrito</div></div>
-<div class="notice">Catálogo de demostración: los productos y precios son ejemplos. No se aceptan pagos ni se realizan compras reales en esta página.</div>
-<div class="product-grid">
-<article class="product"><div class="product-icon">📣</div><h3>Kit de publicaciones</h3><p>Ideas y modelos básicos para organizar publicaciones de un pequeño negocio.</p><div class="price">$1.00 <small>· ejemplo</small></div><button class="green-btn" onclick="storeAdd('Kit de publicaciones',1)">Añadir al carrito demo</button></article>
-<article class="product"><div class="product-icon">🗂️</div><h3>Plantilla de catálogo</h3><p>Una estructura sencilla para presentar productos y servicios de forma ordenada.</p><div class="price">$1.00 <small>· ejemplo</small></div><button class="green-btn" onclick="storeAdd('Plantilla de catálogo',1)">Añadir al carrito demo</button></article>
-<article class="product"><div class="product-icon">✨</div><h3>Pack de publicidad</h3><p>Material de apoyo con ideas para promocionar productos en redes sociales.</p><div class="price">$2.00 <small>· ejemplo</small></div><button class="green-btn" onclick="storeAdd('Pack de publicidad',2)">Añadir al carrito demo</button></article>
-</div>
-<div class="cart" aria-live="polite"><div class="cart-head"><h3>Tu carrito de prueba</h3><strong class="total" id="store-total">$0.00</strong></div><div id="store-items" class="empty">Todavía no has añadido productos.</div><div class="cart-actions"><button class="green-btn" onclick="storeSummary()">Probar resumen</button><button class="light-btn" onclick="storeClear()">Vaciar carrito</button></div><p class="status" id="store-message" role="status"></p></div>
+<div class="notice">Los productos y precios se cargan desde el catálogo oficial. Al enviar un pedido no se cobra automáticamente: AFYVORA verificará el pago antes de autorizar la entrega digital. Solicita las instrucciones de pago por WhatsApp antes de enviar dinero.</div>
+<div class="product-grid" id="product-grid"><p class="empty">Cargando catálogo…</p></div>
+<div class="cart" aria-live="polite"><div class="cart-head"><h3>Tu carrito</h3><strong class="total" id="store-total">$0.00</strong></div><div id="store-items" class="empty">Todavía no has añadido productos.</div><div class="cart-actions"><button class="light-btn" id="clear-cart" type="button">Vaciar carrito</button></div><p class="status" id="store-message" role="status"></p></div>
+<form class="contact-card checkout-form" id="checkout-form">
+<h3>Datos para registrar el pedido</h3>
+<p>Después de enviar el pedido recibirás un número de referencia. Contacta con AFYVORA para recibir los datos de pago.</p>
+<label for="buyer-name">Nombre</label><input id="buyer-name" name="customer_name" required maxlength="100" autocomplete="name">
+<label for="buyer-email">Correo electrónico (opcional)</label><input id="buyer-email" name="customer_email" type="email" maxlength="180" autocomplete="email">
+<label for="buyer-phone">WhatsApp</label><input id="buyer-phone" name="customer_whatsapp" required maxlength="20" placeholder="+53…" autocomplete="tel">
+<label for="payment-method">Método de pago que prefieres</label><select id="payment-method" name="payment_method" required><option value="transfermovil">Transfermóvil</option><option value="zelle">Zelle</option></select>
+<label for="buyer-notes">Notas (opcional)</label><textarea id="buyer-notes" name="customer_notes" maxlength="500"></textarea>
+<div class="checkout-trap" aria-hidden="true"><label for="website">No completar</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+<button class="green-btn" id="submit-order" type="submit">Enviar pedido</button>
+<p class="status" id="checkout-message" role="status"></p>
+</form>
 </section>
 <section class="view" id="view-nosotros">
 <div class="panel-head"><div><div class="kicker">Nuestra visión</div><h1>Creatividad con propósito</h1><p>Ideas claras, comunicación visual y tecnología al servicio de cada proyecto.</p></div></div>
@@ -173,11 +183,6 @@ button:focus-visible{outline:2px solid #39e39a;outline-offset:4px}
 <footer>© 2026 AFYVORA STORE · Soluciones digitales que impulsan tu negocio.</footer>
 <script>
 function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:'smooth'});history.replaceState(null,'','#'+name);}
-const storeCart=[];const money=n=>'$'+n.toFixed(2);
-function storeAdd(name,price){storeCart.push({name,price});storeRender();document.getElementById('store-message').textContent='Producto añadido al carrito de demostración.'}
-function storeRender(){const items=document.getElementById('store-items');document.getElementById('store-count').textContent=storeCart.length+' artículo(s) en el carrito';document.getElementById('store-total').textContent=money(storeCart.reduce((s,x)=>s+x.price,0));if(!storeCart.length){items.className='empty';items.textContent='Todavía no has añadido productos.';return}items.className='';items.innerHTML=storeCart.map(x=>'<div class="cart-line"><span>'+x.name+'</span><strong>'+money(x.price)+'</strong></div>').join('')}
-function storeClear(){storeCart.length=0;storeRender();document.getElementById('store-message').textContent='Carrito de prueba vacío.'}
-function storeSummary(){document.getElementById('store-message').textContent=storeCart.length?'Este es solo un resumen de prueba. No se ha creado un pedido ni se ha realizado ningún pago.':'Añade un producto para ver un resumen de prueba.'}
 const initial=location.hash.replace('#','');if(['inicio','servicios','tienda','nosotros','contacto'].includes(initial))showView(initial);
 
 /* Microanimación al tocar cualquier botón, también en móviles */
@@ -190,6 +195,76 @@ document.addEventListener('pointerdown',function(e){
 });
 document.addEventListener('animationend',function(e){if(e.target.matches('button.tap-pulse'))e.target.classList.remove('tap-pulse')});
 
+</script>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0/+esm";
+const SUPABASE_URL="https://egiputaukfdxrvrqetgv.supabase.co";
+const PUBLISHABLE_KEY="sb_publishable_QnRUIHzg8Mg6LDDnJyaOAg_XsV43RzC";
+const CHECKOUT_URL=SUPABASE_URL+"/functions/v1/store-checkout";
+const supabase=createClient(SUPABASE_URL,PUBLISHABLE_KEY);
+const cart=[];
+let catalogue=[];
+const money=(n,c="USD")=>new Intl.NumberFormat("es",{style:"currency",currency:c,maximumFractionDigits:2}).format(Number(n));
+const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function renderCart(){
+ const items=document.getElementById("store-items");
+ const total=document.getElementById("store-total");
+ const count=document.getElementById("store-count");
+ const sum=cart.reduce((s,x)=>s+x.price*x.quantity,0);
+ const currency=cart[0]?.currency||"USD";
+ total.textContent=money(sum,currency);
+ if(count)count.textContent=cart.reduce((s,x)=>s+x.quantity,0)+" artículo(s) en el carrito";
+ if(!cart.length){items.className="empty";items.textContent="Todavía no has añadido productos.";return;}
+ items.className="";
+ items.innerHTML=cart.map(x=>'<div class="cart-line"><span>'+esc(x.name)+' × '+x.quantity+'</span><strong>'+money(x.price*x.quantity,x.currency)+'</strong></div>').join("");
+}
+function renderProducts(){
+ const host=document.getElementById("product-grid");
+ if(!catalogue.length){host.innerHTML='<p class="empty">Todavía no hay productos publicados. Vuelve más tarde.</p>';return;}
+ host.innerHTML=catalogue.map(p=>'<article class="product"><div class="product-icon">📦</div><h3>'+esc(p.name)+'</h3><p>'+esc(p.description||"Producto digital de AFYVORA STORE.")+'</p><div class="price">'+money(p.price,p.currency)+'</div><button class="green-btn" type="button" data-add="'+esc(p.id)+'">Añadir al carrito</button></article>').join("");
+}
+async function loadProducts(){
+ const {data,error}=await supabase.from("products").select("id,name,description,price,currency").eq("is_active",true).order("created_at",{ascending:false});
+ if(error){document.getElementById("product-grid").innerHTML='<p class="empty">No se pudo cargar el catálogo. Inténtalo más tarde.</p>';return;}
+ catalogue=data||[];renderProducts();
+}
+document.getElementById("product-grid").addEventListener("click",e=>{
+ const b=e.target.closest("[data-add]");if(!b)return;
+ const p=catalogue.find(x=>x.id===b.dataset.add);if(!p)return;
+ if(cart.length&&cart[0].currency!==p.currency){document.getElementById("store-message").textContent="Añade productos de una sola moneda por pedido.";return;}
+ const existing=cart.find(x=>x.id===p.id);
+ if(existing)existing.quantity=Math.min(20,existing.quantity+1);else cart.push({id:p.id,name:p.name,price:Number(p.price),currency:p.currency,quantity:1});
+ renderCart();document.getElementById("store-message").textContent="Producto añadido.";
+});
+document.getElementById("clear-cart").addEventListener("click",()=>{cart.length=0;renderCart();document.getElementById("store-message").textContent="Carrito vacío.";});
+document.getElementById("checkout-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const status=document.getElementById("checkout-message");
+ const button=document.getElementById("submit-order");
+ if(!cart.length){status.textContent="Añade al menos un producto.";return;}
+ const data=new FormData(e.currentTarget);
+ const payload={
+  action:"create_order",customer_name:String(data.get("customer_name")||"").trim(),
+  customer_email:String(data.get("customer_email")||"").trim(),
+  customer_whatsapp:String(data.get("customer_whatsapp")||"").trim(),
+  customer_notes:String(data.get("customer_notes")||"").trim(),
+  payment_method:String(data.get("payment_method")||""),
+  website:String(data.get("website")||""),
+  items:cart.map(x=>({product_id:x.id,quantity:x.quantity}))
+ };
+ button.disabled=true;button.textContent="Enviando pedido…";status.textContent="Registrando tu pedido…";
+ try{
+  const response=await fetch(CHECKOUT_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":PUBLISHABLE_KEY},body:JSON.stringify(payload)});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||"No se pudo registrar el pedido.");
+  const order=result.order;
+  const method=payload.payment_method==="zelle"?"Zelle":"Transfermóvil";
+  const msg="Hola, quiero coordinar el pago de mi pedido en AFYVORA STORE. Pedido: "+order.id+". Total: "+money(order.subtotal,order.currency)+". Método elegido: "+method+".";
+  status.innerHTML='Pedido registrado. Número: <strong>'+esc(order.id)+'</strong>. Total: <strong>'+money(order.subtotal,order.currency)+'</strong>. Para recibir instrucciones de pago, contacta a AFYVORA por WhatsApp. No envíes dinero hasta confirmar los datos. <a target="_blank" rel="noopener" href="https://wa.me/5352783094?text='+encodeURIComponent(msg)+'">Contactar por WhatsApp</a>.';
+  cart.length=0;renderCart();e.currentTarget.reset();
+ }catch(err){status.textContent=err.message;}
+ finally{button.disabled=false;button.textContent="Enviar pedido";}
+});
+loadProducts();
 </script>
 </body>
 </html>
