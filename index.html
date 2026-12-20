@@ -191,8 +191,8 @@ button:focus-visible{outline:2px solid #39e39a;outline-offset:4px}
 <label for="buyer-name">Nombre</label><input id="buyer-name" name="customer_name" required maxlength="100" autocomplete="name">
 <label for="buyer-email">Correo electrónico (opcional)</label><input id="buyer-email" name="customer_email" type="email" maxlength="180" autocomplete="email">
 <label for="buyer-phone">WhatsApp</label><input id="buyer-phone" name="customer_whatsapp" required maxlength="20" placeholder="+53…" autocomplete="tel">
-<label for="payment-method">Método de pago</label><select id="payment-method" name="payment_method" required><option value="cash">Efectivo · precio normal</option><option value="transfermovil">Transfermóvil · +10 %</option></select>
-<div class="notice" id="payment-details" aria-live="polite"></div>
+<label for="payment-method">Método de pago que prefieres</label><select id="payment-method" name="payment_method" required><option value="transfermovil">Transfermóvil</option><option value="zelle">Zelle</option></select>
+<div class="notice" id="payment-details" aria-live="polite">Transfermóvil: tarjeta de destino 9238-9598-7157-7310. Comprueba los datos antes de confirmar el pago.</div>
 <label for="buyer-notes">Notas (opcional)</label><textarea id="buyer-notes" name="customer_notes" maxlength="500"></textarea>
 <div class="checkout-trap" aria-hidden="true"><label for="website">No completar</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 <button class="green-btn" id="submit-order" type="submit">Enviar pedido</button>
@@ -292,7 +292,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL="https://egiputaukfdxrvrqetgv.supabase.co";
 const PUBLISHABLE_KEY="sb_publishable_QnRUIHzg8Mg6LDDnJyaOAg_XsV43RzC";
 const CHECKOUT_URL=SUPABASE_URL+"/functions/v1/store-checkout";
-const PAYMENT_DETAILS={cash:"Pago en efectivo: precio normal, sin recargo.",transfermovil:'<strong>Transfermóvil · recargo del 10 %</strong><br>Escanea este código QR desde Transfermóvil:<br><img src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&amp;data=TRANSFERMOVIL_ETECSA%2CTRANSFERENCIA%2C9238959871577310%2C52783094%2C" alt="Código QR de Transfermóvil" style="display:block;width:min(100%,260px);height:auto;margin:12px auto;background:#fff;padding:8px;border-radius:12px"><small>Después envía el comprobante y el número de pedido para confirmar el pago.</small>'};
+const PAYMENT_DETAILS={transfermovil:"Tarjeta Transfermóvil: 9238-9598-7157-7310",zelle:"Zelle: +1 (702) 460-5048"};
 const supabase=createClient(SUPABASE_URL,PUBLISHABLE_KEY);
 const cart=[];
 let catalogue=[];
@@ -302,15 +302,13 @@ function renderCart(){
  const items=document.getElementById("store-items");
  const total=document.getElementById("store-total");
  const count=document.getElementById("store-count");
- const subtotal=cart.reduce((s,x)=>s+x.price*x.quantity,0);
+ const sum=cart.reduce((s,x)=>s+x.price*x.quantity,0);
  const currency=cart[0]?.currency||"USD";
- const fee=paymentSelect?.value==="transfermovil"?Math.round(subtotal*0.10*100)/100:0;
- const sum=subtotal+fee;
  total.textContent=money(sum,currency);
  if(count)count.textContent=cart.reduce((s,x)=>s+x.quantity,0)+" artículo(s) en el carrito";
  if(!cart.length){items.className="empty";items.textContent="Todavía no has añadido productos.";return;}
  items.className="";
- items.innerHTML=cart.map(x=>'<div class="cart-line"><span>'+esc(x.name)+' × '+x.quantity+'</span><strong>'+money(x.price*x.quantity,x.currency)+'</strong></div>').join("")+(fee>0?'<div class="cart-line"><span>Costo adicional · transferencia (10 %)</span><strong>+'+money(fee,currency)+'</strong></div>':'<div class="cart-line"><span>Costo adicional</span><strong>'+money(0,currency)+'</strong></div>')+'<div class="cart-line"><strong>Total a pagar</strong><strong>'+money(sum,currency)+'</strong></div>';
+ items.innerHTML=cart.map(x=>'<div class="cart-line"><span>'+esc(x.name)+' × '+x.quantity+'</span><strong>'+money(x.price*x.quantity,x.currency)+'</strong></div>').join("");
 }
 function renderProducts(){
  const host=document.getElementById("product-grid");
@@ -333,7 +331,7 @@ document.getElementById("product-grid").addEventListener("click",e=>{
 document.getElementById("clear-cart").addEventListener("click",()=>{cart.length=0;renderCart();document.getElementById("store-message").textContent="Carrito vacío.";});
 const paymentSelect=document.getElementById("payment-method");
 const paymentDetails=document.getElementById("payment-details");
-function updatePaymentDetails(){paymentDetails.innerHTML=PAYMENT_DETAILS[paymentSelect.value]||"Selecciona un método de pago.";renderCart();}
+function updatePaymentDetails(){paymentDetails.textContent=PAYMENT_DETAILS[paymentSelect.value]||"Selecciona un método de pago.";}
 paymentSelect.addEventListener("change",updatePaymentDetails);updatePaymentDetails();
 document.getElementById("checkout-form").addEventListener("submit",async e=>{
  e.preventDefault();
@@ -355,10 +353,9 @@ document.getElementById("checkout-form").addEventListener("submit",async e=>{
   const response=await fetch(CHECKOUT_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":PUBLISHABLE_KEY},body:JSON.stringify(payload)});
   const result=await response.json();if(!response.ok)throw new Error(result.error||"No se pudo registrar el pedido.");
   const order=result.order;
-  const method=payload.payment_method==="cash"?"Efectivo":"Transfermóvil";
-  const base=Number(order.base_subtotal??order.subtotal),fee=Number(order.payment_fee??0),finalTotal=Number(order.subtotal);
-  const msg="Hola, quiero coordinar el pago de mi pedido en AFYVORA STORE. Pedido: "+order.id+". Subtotal: "+money(base,order.currency)+". Costo adicional: "+money(fee,order.currency)+". Total: "+money(finalTotal,order.currency)+". Método elegido: "+method+".";
-  status.innerHTML='Pedido registrado. Número: <strong>'+esc(order.id)+'</strong>.<br>Subtotal: <strong>'+money(base,order.currency)+'</strong><br>Costo adicional: <strong>'+money(fee,order.currency)+'</strong><br>Total a pagar: <strong>'+money(finalTotal,order.currency)+'</strong>.<br><strong>Método elegido:</strong> '+method+'.<br>Envía el comprobante y el número de pedido a AFYVORA para verificarlo. <a target="_blank" rel="noopener" href="https://wa.me/5352783094?text='+encodeURIComponent(msg)+'">Enviar comprobante por WhatsApp</a>.';
+  const method=payload.payment_method==="zelle"?"Zelle":"Transfermóvil";
+  const msg="Hola, quiero coordinar el pago de mi pedido en AFYVORA STORE. Pedido: "+order.id+". Total: "+money(order.subtotal,order.currency)+". Método elegido: "+method+".";
+  status.innerHTML='Pedido registrado. Número: <strong>'+esc(order.id)+'</strong>. Total: <strong>'+money(order.subtotal,order.currency)+'</strong>.<br><strong>Datos para pagar ('+method+'):</strong> '+esc(PAYMENT_DETAILS[payload.payment_method])+'<br>Envía el comprobante y el número de pedido a AFYVORA para verificarlo. <a target="_blank" rel="noopener" href="https://wa.me/5352783094?text='+encodeURIComponent(msg)+'">Enviar comprobante por WhatsApp</a>.';
   cart.length=0;renderCart();e.currentTarget.reset();
  }catch(err){status.textContent=err.message;}
  finally{button.disabled=false;button.textContent="Enviar pedido";}
